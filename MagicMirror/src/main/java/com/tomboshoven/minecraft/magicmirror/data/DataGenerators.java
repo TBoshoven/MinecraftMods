@@ -16,8 +16,8 @@ public final class DataGenerators {
 
     // NeoForge recommend generating all data as part of the client event
     private static void gatherData(GatherDataEvent.Client event) {
-        event.createProvider(Language::new);
-        event.createProvider(Models::new);
+        event.addProvider(Language::new);
+        event.addProvider(Models::new);
     }
 
     private static void gatherDataRegistryEntries(GatherDataRegistryEntriesEvent event) {

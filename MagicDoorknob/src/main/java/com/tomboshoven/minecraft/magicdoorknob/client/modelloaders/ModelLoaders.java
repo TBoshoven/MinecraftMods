@@ -1,26 +1,27 @@
 package com.tomboshoven.minecraft.magicdoorknob.client.modelloaders;
 
+import com.mojang.serialization.MapCodec;
+import com.tomboshoven.minecraft.magicdoorknob.MagicDoorknobMod;
 import com.tomboshoven.minecraft.magicdoorknob.client.modelloaders.textured.TexturedBlockModelDefinition;
-import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.RegisterBlockStateModels;
-
-import static com.tomboshoven.minecraft.magicdoorknob.MagicDoorknobMod.MOD_ID;
+import net.neoforged.neoforge.client.model.block.CustomBlockModelDefinition;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Collection of custom model loaders.
  */
 public final class ModelLoaders {
-    public static final Identifier BLOCK_STATE_MODEL_DEFINITION_KEY = Identifier.fromNamespaceAndPath(MOD_ID, "textured");
+    private static final DeferredRegister<MapCodec<? extends CustomBlockModelDefinition>> BLOCK_STATE_MODEL_DISPATCHER_TYPE = DeferredRegister.create(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_DISPATCHER_TYPE, MagicDoorknobMod.MOD_ID);
+
+    static {
+        BLOCK_STATE_MODEL_DISPATCHER_TYPE.register("textured", () -> TexturedBlockModelDefinition.CODEC);
+    }
 
     private ModelLoaders() {
     }
 
     public static void register(IEventBus eventBus) {
-        eventBus.addListener(ModelLoaders::registerBlockStateModelDefinition);
-    }
-
-    private static void registerBlockStateModelDefinition(RegisterBlockStateModels event) {
-        event.registerDefinition(BLOCK_STATE_MODEL_DEFINITION_KEY, TexturedBlockModelDefinition.CODEC);
+        BLOCK_STATE_MODEL_DISPATCHER_TYPE.register(eventBus);
     }
 }

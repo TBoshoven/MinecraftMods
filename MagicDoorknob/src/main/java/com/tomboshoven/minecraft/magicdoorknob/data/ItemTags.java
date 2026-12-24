@@ -20,7 +20,7 @@ final class ItemTags extends ItemTagsProvider {
     static TagKey<Item> MAGIC_DOORKNOB = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MagicDoorknobMod.MOD_ID, "magic_doorknob"));
 
     public ItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, MagicDoorknobMod.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

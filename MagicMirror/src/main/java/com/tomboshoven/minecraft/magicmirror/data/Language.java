@@ -8,7 +8,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 
 class Language extends LanguageProvider {
     Language(PackOutput output) {
-        super(output, MagicMirrorMod.MOD_ID, "en_us");
+        super(output, "en_us");
     }
 
     @Override

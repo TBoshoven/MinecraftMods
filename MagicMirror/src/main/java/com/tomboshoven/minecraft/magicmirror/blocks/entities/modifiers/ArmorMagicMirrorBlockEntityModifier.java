@@ -436,7 +436,9 @@ public class ArmorMagicMirrorBlockEntityModifier extends ItemBasedMagicMirrorBlo
                     // Play appropriate equip sound
                     Equippable equippable = item.components().get(DataComponents.EQUIPPABLE);
                     if (equippable != null) {
-                        world.playLocalSound(message.mirrorPos, equippable.equipSound().value(), SoundSource.BLOCKS, 1, 1, false);
+                        equippable.equipSound().ifPresent(equipSound ->
+                            world.playLocalSound(message.mirrorPos, equipSound.value(), SoundSource.BLOCKS, 1, 1, false)
+                        );
                     }
                 }
             }

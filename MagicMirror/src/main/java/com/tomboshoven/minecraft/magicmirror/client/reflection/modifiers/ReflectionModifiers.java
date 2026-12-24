@@ -31,7 +31,7 @@ public final class ReflectionModifiers {
     /**
      * Deferred register of al builtin modifiers.
      */
-    private static final DeferredRegister<ReflectionModifier> REFLECTION_MODIFIERS = DeferredRegister.create(REFLECTION_MODIFIER_REGISTRY, MagicMirrorMod.MOD_ID);
+    private static final DeferredRegister<ReflectionModifier> REFLECTION_MODIFIERS = DeferredRegister.create(REFLECTION_MODIFIER_REGISTRY_KEY, MagicMirrorMod.MOD_ID);
 
     private static final Map<MagicMirrorModifier, ReflectionModifier> REFLECTION_MAPPING = new WeakHashMap<>();
 

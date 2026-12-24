@@ -6,8 +6,8 @@ import com.tomboshoven.minecraft.magicdoorknob.blocks.entities.MagicDoorwayPartB
 import com.tomboshoven.minecraft.magicdoorknob.items.MagicDoorknobItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -16,8 +16,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -25,7 +25,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.util.DeferredSoundType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
@@ -56,23 +55,14 @@ public class MagicDoorBlock extends MagicDoorwayPartBaseBlock {
     }
 
     @Override
-    public SoundType getSoundType(BlockState state, LevelReader world, BlockPos pos, @Nullable Entity entity) {
-        // Return the sound type of the base block, except that placing and removing it are door open and close sounds.
+    public Optional<ResourceKey<BlockSoundSet>> getSounds(BlockState state, LevelReader world, BlockPos pos, @Nullable Entity entity) {
+        // Return the sound type of the base block
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (blockEntity instanceof MagicDoorBlockEntity) {
             BlockState textureBlock = ((MagicDoorwayPartBaseBlockEntity) blockEntity).getBaseBlockState();
-            SoundType actualSoundType = textureBlock.getBlock().getSoundType(textureBlock, world, pos, null);
-            return new DeferredSoundType(
-                    actualSoundType.volume,
-                    actualSoundType.pitch,
-                    () -> SoundEvents.WOODEN_DOOR_CLOSE,
-                    actualSoundType::getStepSound,
-                    () -> SoundEvents.WOODEN_DOOR_OPEN,
-                    actualSoundType::getHitSound,
-                    actualSoundType::getFallSound
-            );
+            return textureBlock.getBlock().getSounds(textureBlock, world, pos, null);
         }
-        return super.getSoundType(state, world, pos, entity);
+        return super.getSounds(state, world, pos, entity);
     }
 
     /**

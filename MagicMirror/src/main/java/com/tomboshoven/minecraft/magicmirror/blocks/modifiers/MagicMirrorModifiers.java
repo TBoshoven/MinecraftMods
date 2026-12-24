@@ -23,7 +23,7 @@ public final class MagicMirrorModifiers {
     /**
      * Deferred register of al builtin modifiers.
      */
-    private static final DeferredRegister<MagicMirrorModifier> MAGIC_MIRROR_MODIFIERS = DeferredRegister.create(MAGIC_MIRROR_MODIFIER_REGISTRY, MagicMirrorMod.MOD_ID);
+    private static final DeferredRegister<MagicMirrorModifier> MAGIC_MIRROR_MODIFIERS = DeferredRegister.create(MAGIC_MIRROR_MODIFIER_REGISTRY_KEY, MagicMirrorMod.MOD_ID);
 
     static {
         MAGIC_MIRROR_MODIFIERS.register("armor", ArmorMagicMirrorModifier::new);

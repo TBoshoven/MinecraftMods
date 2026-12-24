@@ -16,6 +16,7 @@ public final class ClientExtensions {
      * Register all color handlers.
      */
     private static void registerClientBlockExtensions(RegisterClientExtensionsEvent event) {
-        event.registerBlock(new MagicDoorwayClientBlockExtensions(), Blocks.MAGIC_DOOR.get(), Blocks.MAGIC_DOORWAY.get());
+        event.registerBlock(new MagicDoorClientBlockExtensions(), Blocks.MAGIC_DOOR.get());
+        event.registerBlock(new MagicDoorwayClientBlockExtensions(), Blocks.MAGIC_DOORWAY.get());
     }
 }

@@ -1,6 +1,5 @@
 package com.tomboshoven.minecraft.magicdoorknob.data;
 
-import com.tomboshoven.minecraft.magicdoorknob.MagicDoorknobMod;
 import com.tomboshoven.minecraft.magicdoorknob.enchantments.Enchantments;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -14,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 
 final class EnchantmentTags extends EnchantmentTagsProvider {
     public EnchantmentTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, MagicDoorknobMod.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override
