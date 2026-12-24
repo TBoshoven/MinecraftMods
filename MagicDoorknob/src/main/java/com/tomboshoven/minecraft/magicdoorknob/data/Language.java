@@ -10,7 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 
 class Language extends LanguageProvider {
     Language(PackOutput output) {
-        super(output, MagicDoorknobMod.MOD_ID, "en_us");
+        super(output, "en_us");
     }
 
     @Override

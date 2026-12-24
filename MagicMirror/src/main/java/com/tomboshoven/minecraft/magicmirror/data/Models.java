@@ -19,8 +19,6 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplate;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
 
-import static com.tomboshoven.minecraft.magicmirror.MagicMirrorMod.MOD_ID;
-
 class Models extends ModelProvider {
     /**
      * @return The model template for the bottom part of the mirror.
@@ -74,7 +72,7 @@ class Models extends ModelProvider {
     }
 
     Models(PackOutput packOutput) {
-        super(packOutput, MOD_ID);
+        super(packOutput);
     }
 
     @Override

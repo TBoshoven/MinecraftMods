@@ -34,8 +34,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import static com.tomboshoven.minecraft.magicdoorknob.MagicDoorknobMod.MOD_ID;
-
 class Models extends ModelProvider {
     private static final TextureSlot MAIN_TEXTURE = TextureSlot.create("main");
     private static final TextureSlot HIGHLIGHT_TEXTURE = TextureSlot.create("highlight");
@@ -503,7 +501,7 @@ class Models extends ModelProvider {
     }
 
     Models(PackOutput packOutput) {
-        super(packOutput, MOD_ID);
+        super(packOutput);
     }
 
     @Override

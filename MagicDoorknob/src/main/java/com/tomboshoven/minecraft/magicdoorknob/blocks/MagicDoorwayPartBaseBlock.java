@@ -2,6 +2,7 @@ package com.tomboshoven.minecraft.magicdoorknob.blocks;
 
 import com.tomboshoven.minecraft.magicdoorknob.blocks.entities.MagicDoorwayPartBaseBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -9,10 +10,12 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Optional;
 
 /**
  * Generic functionality for parts of the doorway.
@@ -23,14 +26,14 @@ public abstract class MagicDoorwayPartBaseBlock extends Block implements EntityB
     }
 
     @Override
-    public SoundType getSoundType(BlockState state, LevelReader world, BlockPos pos, @Nullable Entity entity) {
-        // Use the base block's sound type.
-        BlockEntity blockEntity = world.getBlockEntity(pos);
+    public Optional<ResourceKey<BlockSoundSet>> getSounds(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+        // Use the base block's sound set.
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof MagicDoorwayPartBaseBlockEntity) {
             BlockState baseBlock = ((MagicDoorwayPartBaseBlockEntity) blockEntity).getBaseBlockState();
-            return baseBlock.getBlock().getSoundType(baseBlock, world, pos, null);
+            return baseBlock.getBlock().getSounds(baseBlock, level, pos, null);
         }
-        return super.getSoundType(state, world, pos, entity);
+        return super.getSounds(state, level, pos, entity);
     }
 
     @Override

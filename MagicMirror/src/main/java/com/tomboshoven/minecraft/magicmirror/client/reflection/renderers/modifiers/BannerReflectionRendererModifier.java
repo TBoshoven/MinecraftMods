@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Holder;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BannerPattern;
@@ -57,7 +58,7 @@ public class BannerReflectionRendererModifier<E extends Entity> extends Reflecti
     }
 
     private static void submitLayer(VertexConsumer vertexConsumer, TextureAtlasSprite sprite, DyeColor color) {
-        int rgb = color.getTextureDiffuseColor();
+        int rgb = CommonColors.TEXTURE_TINT_COLORS.pick(color);
 
         // Draw a simple quad
         // Perspective is 90 degrees, so width should be distance for a perfect fit

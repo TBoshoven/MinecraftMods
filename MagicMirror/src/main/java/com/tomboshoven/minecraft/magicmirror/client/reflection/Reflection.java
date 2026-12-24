@@ -2,6 +2,8 @@ package com.tomboshoven.minecraft.magicmirror.client.reflection;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.tomboshoven.minecraft.magicmirror.MagicMirrorMod;
 import com.tomboshoven.minecraft.magicmirror.blocks.entities.MagicMirrorCoreBlockEntity;
 import com.tomboshoven.minecraft.magicmirror.blocks.entities.modifiers.MagicMirrorBlockEntityModifier;
@@ -10,20 +12,21 @@ import com.tomboshoven.minecraft.magicmirror.client.reflection.modifiers.Reflect
 import com.tomboshoven.minecraft.magicmirror.client.reflection.renderers.ReflectionRenderer;
 import com.tomboshoven.minecraft.magicmirror.client.reflection.renderers.ReflectionRendererBase;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
-import java.util.Optional;
-import java.util.OptionalDouble;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
@@ -42,13 +45,20 @@ public class Reflection {
     private static int texId;
 
     /**
-     * Identifier of the texture. Since every reflection has a dynamic texture, we generate these.
+     * Identifier of the reflection, generated fresh for each reflection.
      */
-    private final Identifier textureIdentifier;
+    private final Identifier reflectionIdentifier;
 
     /**
-     * A reference to the actual texture.
+     * Identifier of the color texture. Since every reflection has a dynamic texture, we generate these.
      */
+    private final Identifier colorTextureIdentifier;
+
+    /**
+     * Identifier of the depth texture. Since every reflection has a dynamic texture, we generate these.
+     */
+    private final Identifier depthTextureIdentifier;
+
     @Nullable
     private ReflectionTexture reflectionTexture;
 
@@ -98,7 +108,10 @@ public class Reflection {
         angle = blockEntity.getBlockState().getValue(HORIZONTAL_FACING).toYRot();
         this.blockEntity = blockEntity;
         renderContext = context;
-        textureIdentifier = Identifier.fromNamespaceAndPath(MagicMirrorMod.MOD_ID, String.format(Locale.ROOT, "reflection_%d", texId++));
+        int id = texId++;
+        reflectionIdentifier = Identifier.fromNamespaceAndPath(MagicMirrorMod.MOD_ID, String.format(Locale.ROOT, "reflection_%d", id));
+        colorTextureIdentifier = Identifier.fromNamespaceAndPath(MagicMirrorMod.MOD_ID, String.format(Locale.ROOT, "reflection_color_%d", id));
+        depthTextureIdentifier = Identifier.fromNamespaceAndPath(MagicMirrorMod.MOD_ID, String.format(Locale.ROOT, "reflection_depth_%d", id));
 
         Entity entity = blockEntity.getReflectedEntity();
         if (entity != null) {
@@ -106,7 +119,7 @@ public class Reflection {
         }
 
         // Use "text" render type, which is also what's used by the map renderer.
-        renderType = RenderTypes.text(textureIdentifier);
+        renderType = RenderTypes.text(colorTextureIdentifier);
     }
 
     /**
@@ -135,7 +148,8 @@ public class Reflection {
     private void buildTexture() {
         if (reflectionTexture == null) {
             reflectionTexture = new ReflectionTexture(TEXTURE_WIDTH, TEXTURE_HEIGHT);
-            Minecraft.getInstance().getTextureManager().register(textureIdentifier, reflectionTexture);
+            Minecraft.getInstance().getTextureManager().registerProvider(colorTextureIdentifier, new ExternalTextureProvider(reflectionTexture.colorResources()));
+            Minecraft.getInstance().getTextureManager().registerProvider(depthTextureIdentifier, new ExternalTextureProvider(reflectionTexture.depthResources()));
         }
     }
 
@@ -144,7 +158,8 @@ public class Reflection {
      */
     private void cleanUpTexture() {
         if (reflectionTexture != null) {
-            Minecraft.getInstance().getTextureManager().release(textureIdentifier);
+            Minecraft.getInstance().getTextureManager().release(colorTextureIdentifier);
+            Minecraft.getInstance().getTextureManager().release(depthTextureIdentifier);
             reflectionTexture = null;
         }
     }
@@ -227,8 +242,10 @@ public class Reflection {
             cleanUpTexture();
         }
 
-        if (reflectionTexture != null && reflectionRenderer != null) {
-            Minecraft minecraft = Minecraft.getInstance();
+        Minecraft minecraft = Minecraft.getInstance();
+        TextureHandle colorTexture = minecraft.getTextureManager().getTexture(colorTextureIdentifier);
+        TextureHandle depthTexture = minecraft.getTextureManager().getTexture(depthTextureIdentifier);
+        if (reflectionRenderer != null) {
             RenderSystem.setupDefaultState();
             FeatureRenderDispatcher featureRenderDispatcher = minecraft.gameRenderer.featureRenderDispatcher();
 
@@ -239,17 +256,15 @@ public class Reflection {
                 SubmitNodeStorage collector = new SubmitNodeStorage();
                 reflectionRenderer.submit(angle, collector, cameraRenderState);
 
+                GpuDevice device = RenderSystem.getDevice();
+                GpuTextureView colorView = colorTexture.textureView();
+                GpuTextureView depthView = depthTexture.textureView();
+                device.createCommandEncoder().clearColorAndDepthTextures(colorView.texture(), new Vector4f(0), depthView.texture(), 0);
                 try (
                         FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(collector);
-                        RenderPass pass = RenderSystem.getDevice()
+                        RenderPass pass = device
                                 .createCommandEncoder()
-                                .createRenderPass(
-                                        textureIdentifier::getPath,
-                                        reflectionTexture.colorView(),
-                                        Optional.of(new Vector4f(0)),
-                                        reflectionTexture.depthView(),
-                                        OptionalDouble.of(0)
-                                )
+                                .createRenderPass(reflectionIdentifier::getPath, RenderPassLayouts.COLOR_DEPTH, colorView, depthView)
                 ) {
                     RenderSystem.bindDefaultUniforms(pass);
                     FeatureRenderDispatcher.renderAllFeatures(pass, frame);
